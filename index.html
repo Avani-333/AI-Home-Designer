@@ -1,0 +1,2228 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Home Designer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);
+            margin: 0;
+            min-height: 100vh;
+        }
+        
+        /* Mobile-First Responsive Design */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 0.5rem 1rem !important;
+            }
+            
+            .nav-container {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .nav-links {
+                gap: 1rem !important;
+                font-size: 0.9rem;
+            }
+            
+            .hero {
+                padding: 120px 1rem 60px !important;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem !important;
+            }
+            
+            .hero p {
+                font-size: 1.1rem !important;
+            }
+            
+            .space-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 1rem !important;
+                padding: 0 1rem;
+            }
+            
+            .space-card {
+                padding: 1rem !important;
+                font-size: 0.9rem !important;
+            }
+            
+            .furniture-grid {
+                grid-template-columns: 1fr !important;
+                gap: 1rem !important;
+                padding: 0 1rem;
+            }
+            
+            .furniture-card {
+                padding: 1rem !important;
+            }
+            
+            .transform-section {
+                padding: 2rem 1rem !important;
+            }
+            
+            .upload-area {
+                padding: 2rem 1rem !important;
+            }
+            
+            .cart-content {
+                padding: 1rem !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .space-grid {
+                grid-template-columns: 1fr !important;
+            }
+            
+            .hero h1 {
+                font-size: 2rem !important;
+            }
+            
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+        
+        /* Header / Navbar */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4A90E2;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-links a:hover {
+            color: #4A90E2;
+        }
+        
+        /* Save & Share Buttons */
+        .save-share-buttons {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        
+        .save-btn, .share-btn, .projects-btn {
+            background: #4A90E2;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        
+        .save-btn:hover, .share-btn:hover, .projects-btn:hover {
+            background: #357ABD;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+        }
+        
+        .projects-btn {
+            background: #28a745;
+        }
+        
+        .projects-btn:hover {
+            background: #1e7e34;
+        }
+        
+        /* Projects Modal */
+        .projects-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+        
+        .projects-content {
+            background: white;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .projects-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .projects-header h2 {
+            margin: 0;
+            color: #333;
+        }
+        
+        .close-projects {
+            font-size: 2rem;
+            cursor: pointer;
+            color: #666;
+            border: none;
+            background: none;
+        }
+        
+        .close-projects:hover {
+            color: #333;
+        }
+        
+        .projects-list {
+            padding: 20px;
+        }
+        
+        .project-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #4A90E2;
+        }
+        
+        .project-info h3 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        
+        .project-info p {
+            margin: 5px 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .project-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .load-btn, .delete-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .load-btn {
+            background: #28a745;
+            color: white;
+        }
+        
+        .load-btn:hover {
+            background: #1e7e34;
+        }
+        
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .delete-btn:hover {
+            background: #c82333;
+        }
+        
+        /* Notifications */
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+        
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 120px 20px 60px;
+            color: white;
+        }
+        
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            animation: fadeInUp 1s ease;
+        }
+        
+        .hero .subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+        
+        .cta-button {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: fadeInUp 1s ease 0.4s both;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 40px;
+        }
+        
+        .tagline {
+            text-align: center;
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 40px;
+        }
+        
+        .upload-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 50px;
+            text-align: center;
+            margin: 40px 0;
+            transition: all 0.3s ease;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .upload-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            transition: all 0.6s ease;
+        }
+        
+        .upload-section:hover::before {
+            animation: shimmer 1.5s ease-in-out;
+        }
+        
+        .upload-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+        }
+        
+        .upload-section h3 {
+            color: white;
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            font-weight: bold;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .upload-text {
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 30px;
+            font-size: 1.2rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .space-selection {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 60px 40px;
+            margin: 40px 0;
+            border-radius: 25px;
+            text-align: center;
+            color: white;
+        }
+        
+        .space-selection h3 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .space-selection p {
+            font-size: 1.3rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+        
+        .space-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .space-card {
+            background: rgba(255,255,255,0.1);
+            padding: 30px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .space-card:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            border-color: rgba(255,255,255,0.4);
+        }
+        
+        .space-card.selected {
+            background: rgba(255,255,255,0.25);
+            border-color: #fff;
+            transform: scale(1.05);
+        }
+        
+        .space-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+        
+        .space-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .space-description {
+            font-size: 0.95rem;
+            opacity: 0.8;
+            line-height: 1.4;
+        }
+        
+        .ai-recommendations {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            margin: 30px 0;
+            padding: 40px;
+            border-radius: 20px;
+            color: white;
+            display: none;
+        }
+        
+        .ai-recommendations.show {
+            display: block;
+            animation: fadeInUp 0.5s ease;
+        }
+        
+        .ai-recommendations h4 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .recommendation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .recommendation-item {
+            background: rgba(255,255,255,0.15);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: left;
+        }
+        
+        .recommendation-item h5 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .recommendation-item p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+        
+        /* Hide the default file input */
+        input[type="file"] {
+            opacity: 0;
+            position: absolute;
+            z-index: -1;
+        }
+        
+        /* Custom file input button */
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            margin: 25px 0;
+        }
+        
+        .file-input-button {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 18px 35px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.4);
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 250px;
+            justify-content: center;
+        }
+        
+        .file-input-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: all 0.6s ease;
+        }
+        
+        .file-input-button:hover::before {
+            left: 100%;
+        }
+        
+        .file-input-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(79, 172, 254, 0.5);
+            background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+        }
+        
+        .file-input-button:active {
+            transform: translateY(-1px);
+        }
+        
+        .file-icon {
+            font-size: 1.3em;
+        }
+        
+        .file-text {
+            font-weight: bold;
+        }
+        
+        .file-selected {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+            box-shadow: 0 8px 25px rgba(86, 171, 47, 0.4);
+        }
+        
+        .file-selected:hover {
+            background: linear-gradient(135deg, #a8e6cf 0%, #56ab2f 100%);
+            box-shadow: 0 15px 35px rgba(86, 171, 47, 0.5);
+        }
+        
+        .selected-file-info {
+            background: rgba(255,255,255,0.15);
+            padding: 15px 20px;
+            border-radius: 15px;
+            margin-top: 15px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: white;
+            font-size: 0.95rem;
+            display: none;
+        }
+        
+        .selected-file-info.show {
+            display: block;
+            animation: fadeInUp 0.3s ease;
+        }
+        
+        /* Footer Styles */
+        .footer {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 50px;
+        }
+        
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .footer h3 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: #ecf0f1;
+        }
+        
+        .footer p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+        
+        .footer-info {
+            font-size: 0.95rem;
+            opacity: 0.8;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+        
+        /* Shopping Cart Styles */
+        .cart-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .cart-button {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .cart-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.4);
+        }
+        
+        .cart-count {
+            background: white;
+            color: #e74c3c;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        .cart-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        
+        .cart-content {
+            background: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .cart-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+        
+        .cart-total {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: white;
+            border: none;
+            padding: 18px 35px;
+            border-radius: 50px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: all 0.6s ease;
+        }
+        
+        button:hover::before {
+            left: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(255, 107, 107, 0.5);
+            background: linear-gradient(135deg, #ff5252, #e53935);
+        }
+        
+        button:active {
+            transform: translateY(-1px);
+        }
+        
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 15px;
+            background: #f8f9ff;
+            text-align: center;
+        }
+        
+        #result img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .features-section {
+            margin-top: 50px;
+        }
+        
+        .features-title {
+            text-align: center;
+            font-size: 2em;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .feature-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            border: 2px solid #f0f0f0;
+            transition: transform 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature-card h3 {
+            color: #4A90E2;
+            margin-bottom: 15px;
+        }
+        
+        .feature-icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+        
+        .furniture-section {
+            margin-top: 50px;
+        }
+        
+        .furniture-title {
+            text-align: center;
+            font-size: 2em;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        
+        .furniture-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .furniture-card {
+            border-radius: 15px;
+            padding: 30px;
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+        
+        .furniture-card:hover {
+            transform: scale(1.05);
+        }
+        
+        .furniture-card.blue {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .furniture-card.green {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        
+        .furniture-card.orange {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%, #fecfef 100%);
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .furniture-card h4 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+        
+        .furniture-price {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        
+        .stars {
+            color: #ffd700;
+            font-size: 1.2em;
+            margin: 10px 0;
+        }
+        
+        .furniture-description {
+            margin-top: 15px;
+            opacity: 0.9;
+        }
+        
+        .buy-button {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+        }
+        
+        .buy-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(39, 174, 96, 0.4);
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(200%) rotate(45deg); }
+        }
+        
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+                padding: 0 10px;
+            }
+            
+            .hero .subtitle {
+                font-size: 1.1rem;
+                padding: 0 10px;
+            }
+            
+            .container {
+                margin: 20px 10px;
+                padding: 20px;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .furniture-cards {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header / Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🏠 AI Home Designer</div>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#rooms">Rooms</a></li>
+                <li><a href="#customization">Customization</a></li>
+                <li><a href="#upload">Upload</a></li>
+            </ul>
+            <div class="save-share-buttons">
+                <button class="projects-btn" onclick="showMyProjects()">📂 My Projects</button>
+                <button class="save-btn" onclick="saveCurrentProject()" id="saveBtn" style="display: none;">💾 Save</button>
+                <button class="share-btn" onclick="shareProject()" id="shareBtn" style="display: none;">🔗 Share</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="hero">
+        <h1>Design Your Dream Home with AI ✨</h1>
+        <p class="subtitle">Smart. Fast. Personalized. Let AI help you style your space like a pro designer.</p>
+        <button class="cta-button" onclick="document.getElementById('space-selection').scrollIntoView({behavior: 'smooth'})">Start Designing Now</button>
+    </div>
+    
+    <!-- Space Selection Section -->
+    <div class="container">
+        <div id="space-selection" class="space-selection">
+            <h3>🏠 Choose Your Space</h3>
+            <p>Select the room you want to transform and get AI-powered design recommendations</p>
+            
+            <div class="space-grid">
+                <div class="space-card" onclick="selectSpace('kitchen', this)">
+                    <span class="space-icon">🍳</span>
+                    <div class="space-name">Kitchen</div>
+                    <div class="space-description">Modern cooking spaces with smart layouts</div>
+                </div>
+                
+                <div class="space-card" onclick="selectSpace('living-room', this)">
+                    <span class="space-icon">🛋️</span>
+                    <div class="space-name">Living Room</div>
+                    <div class="space-description">Cozy gathering spaces for family time</div>
+                </div>
+                
+                <div class="space-card" onclick="selectSpace('bedroom', this)">
+                    <span class="space-icon">🛏️</span>
+                    <div class="space-name">Bedroom</div>
+                    <div class="space-description">Peaceful retreats for rest and relaxation</div>
+                </div>
+                
+                <div class="space-card" onclick="selectSpace('terrace', this)">
+                    <span class="space-icon">🌿</span>
+                    <div class="space-name">Terrace</div>
+                    <div class="space-description">Outdoor living with natural elements</div>
+                </div>
+                
+                <div class="space-card" onclick="selectSpace('balcony', this)">
+                    <span class="space-icon">🪴</span>
+                    <div class="space-name">Balcony</div>
+                    <div class="space-description">Small outdoor spaces maximized</div>
+                </div>
+                
+                <div class="space-card" onclick="selectSpace('bathroom', this)">
+                    <span class="space-icon">🛁</span>
+                    <div class="space-name">Bathroom</div>
+                    <div class="space-description">Spa-like sanctuaries for daily rituals</div>
+                </div>
+            </div>
+            
+            <div id="ai-recommendations" class="ai-recommendations">
+                <h4>🤖 AI Design Recommendations</h4>
+                <div id="recommendation-content">
+                    <!-- Dynamic content will be inserted here -->
+                </div>
+            </div>
+            
+            <button class="cta-button" onclick="document.getElementById('upload').scrollIntoView({behavior: 'smooth'})" style="margin-top: 30px; display: none;" id="proceed-button">
+                Proceed to Upload 📸
+            </button>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div id="upload" class="upload-section">
+            <h3 id="upload-title">📸 Start Designing Now</h3>
+            <p class="upload-text" id="upload-subtitle">Upload & Customize your space with AI</p>
+            
+            <div class="file-input-wrapper">
+                <input type="file" id="imageInput" accept="image/*" title="Choose an image file to transform with AI">
+                <button class="file-input-button" onclick="document.getElementById('imageInput').click()">
+                    <span class="file-icon">📁</span>
+                    <span class="file-text">Choose Your Photo</span>
+                </button>
+                <div id="selected-file-info" class="selected-file-info">
+                    <span id="file-name"></span>
+                </div>
+            </div>
+            
+            <br>
+            <button onclick="transformImage()">✨ Transform Design</button>
+        </div>
+        
+        <div id="result"></div>
+        
+        <div id="features" class="features-section">
+            <h2 class="features-title">Amazing Features</h2>
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <h3>AI Suggestions</h3>
+                    <p>Get personalized furniture recommendations based on your room type and style preferences.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🌈</div>
+                    <h3>Color Customizer</h3>
+                    <p>Pick colors and see live previews instantly with our AI-powered color customization tool.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🏠</div>
+                    <h3>Smart Room Layouts</h3>
+                    <p>Discover intelligent room arrangements for Living Room, Bedroom, Kitchen, and more.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div id="rooms" class="furniture-section">
+            <h2 class="furniture-title">🎨 AI Furniture Suggestions</h2>
+            <div id="furniture-cards-container" class="furniture-cards">
+                <!-- Dynamic furniture cards will be inserted here based on selected space -->
+                <div class="furniture-card blue">
+                    <h4>Select a Space First</h4>
+                    <div class="furniture-price">-</div>
+                    <div class="stars">⭐⭐⭐⭐⭐</div>
+                    <div class="furniture-description">Choose a room type above to see personalized furniture recommendations.</div>
+                    <button class="buy-button" disabled>Choose Space First</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedSpace = null;
+        
+        // Space selection data with AI recommendations
+        const spaceRecommendations = {
+            'kitchen': {
+                name: 'Kitchen',
+                icon: '🍳',
+                recommendations: [
+                    {
+                        title: 'Modern Minimalist',
+                        description: 'Clean lines, white cabinets, marble countertops, and stainless steel appliances for a sleek look.'
+                    },
+                    {
+                        title: 'Warm Traditional',
+                        description: 'Wood cabinets, warm lighting, and natural stone for a cozy, homey feeling.'
+                    },
+                    {
+                        title: 'Industrial Chic',
+                        description: 'Exposed brick, metal fixtures, and dark colors for an urban, edgy vibe.'
+                    },
+                    {
+                        title: 'Scandinavian Style',
+                        description: 'Light woods, white surfaces, and plants for a fresh, Nordic-inspired space.'
+                    }
+                ],
+                furniture: [
+                    {
+                        name: 'Smart Kitchen Island',
+                        price: 1299,
+                        description: 'Multi-functional island with built-in storage and smart appliances.',
+                        rating: 5
+                    },
+                    {
+                        name: 'Premium Cabinet Set',
+                        price: 2499,
+                        description: 'Complete cabinet solution with soft-close doors and LED lighting.',
+                        rating: 5
+                    },
+                    {
+                        name: 'Modern Backsplash',
+                        price: 599,
+                        description: 'Stylish ceramic tile backsplash with easy-clean surface.',
+                        rating: 4
+                    }
+                ]
+            },
+            'living-room': {
+                name: 'Living Room',
+                icon: '🛋️',
+                recommendations: [
+                    {
+                        title: 'Cozy Contemporary',
+                        description: 'Neutral colors, plush furniture, and layered textures for ultimate comfort.'
+                    },
+                    {
+                        title: 'Bold Modern',
+                        description: 'Statement furniture, vibrant colors, and geometric patterns for visual impact.'
+                    },
+                    {
+                        title: 'Rustic Charm',
+                        description: 'Natural materials, vintage pieces, and warm earth tones for a welcoming feel.'
+                    },
+                    {
+                        title: 'Luxury Glam',
+                        description: 'Rich fabrics, metallic accents, and sophisticated lighting for elegance.'
+                    }
+                ],
+                furniture: [
+                    {
+                        name: 'Luxury Sectional Sofa',
+                        price: 1899,
+                        description: 'Premium leather sectional with USB charging ports and cup holders.',
+                        rating: 5
+                    },
+                    {
+                        name: 'Smart TV Console',
+                        price: 799,
+                        description: 'Modern entertainment center with cable management and storage.',
+                        rating: 4
+                    },
+                    {
+                        name: 'Designer Coffee Table',
+                        price: 649,
+                        description: 'Glass-top coffee table with integrated LED lighting.',
+                        rating: 5
+                    }
+                ]
+            },
+            'bedroom': {
+                name: 'Bedroom',
+                icon: '🛏️',
+                recommendations: [
+                    {
+                        title: 'Serene Sanctuary',
+                        description: 'Soft pastels, natural fabrics, and minimal decor for peaceful sleep.'
+                    },
+                    {
+                        title: 'Romantic Retreat',
+                        description: 'Warm lighting, rich textures, and intimate seating areas for romance.'
+                    },
+                    {
+                        title: 'Modern Master',
+                        description: 'Clean lines, built-in storage, and smart home integration for efficiency.'
+                    },
+                    {
+                        title: 'Bohemian Dream',
+                        description: 'Layered textiles, plants, and eclectic art for creative expression.'
+                    }
+                ],
+                furniture: [
+                    {
+                        name: 'King Platform Bed',
+                        price: 1199,
+                        description: 'Modern platform bed with built-in nightstands and USB ports.',
+                        rating: 5
+                    },
+                    {
+                        name: 'Smart Dresser',
+                        price: 899,
+                        description: 'Six-drawer dresser with wireless charging top and LED lights.',
+                        rating: 4
+                    },
+                    {
+                        name: 'Cozy Reading Chair',
+                        price: 599,
+                        description: 'Ergonomic armchair with built-in reading light and storage.',
+                        rating: 5
+                    }
+                ]
+            },
+            'terrace': {
+                name: 'Terrace',
+                icon: '🌿',
+                recommendations: [
+                    {
+                        title: 'Garden Oasis',
+                        description: 'Lush plants, water features, and natural stone for a tropical escape.'
+                    },
+                    {
+                        title: 'Entertainment Zone',
+                        description: 'Outdoor kitchen, dining area, and lounge seating for hosting guests.'
+                    },
+                    {
+                        title: 'Zen Retreat',
+                        description: 'Minimalist furniture, bamboo elements, and meditation space for tranquility.'
+                    },
+                    {
+                        title: 'Urban Jungle',
+                        description: 'Vertical gardens, modern planters, and city views for urban living.'
+                    }
+                ],
+                furniture: [
+                    {
+                        name: 'Outdoor Dining Set',
+                        price: 1499,
+                        description: 'Weather-resistant 6-person dining set with umbrella and cushions.',
+                        rating: 5
+                    },
+                    {
+                        name: 'Garden Planter System',
+                        price: 799,
+                        description: 'Modular vertical garden system with automatic watering.',
+                        rating: 4
+                    },
+                    {
+                        name: 'Outdoor Lounge Set',
+                        price: 1299,
+                        description: 'Comfortable sectional with weather-proof cushions and coffee table.',
+                        rating: 5
+                    }
+                ]
+            },
+            'balcony': {
+                name: 'Balcony',
+                icon: '🪴',
+                recommendations: [
+                    {
+                        title: 'Compact Garden',
+                        description: 'Vertical planters, herb gardens, and space-saving furniture for greenery.'
+                    },
+                    {
+                        title: 'Cozy Nook',
+                        description: 'Small bistro set, soft lighting, and weather-resistant cushions for relaxation.'
+                    },
+                    {
+                        title: 'Reading Corner',
+                        description: 'Comfortable chair, side table, and privacy screens for quiet moments.'
+                    },
+                    {
+                        title: 'Morning Cafe',
+                        description: 'Bar-height seating, weather-resistant surfaces, and sunrise views.'
+                    }
+                ],
+                furniture: [
+                    {
+                        name: 'Compact Bistro Set',
+                        price: 399,
+                        description: 'Space-saving folding table and chairs for small balconies.',
+                        rating: 4
+                    },
+                    {
+                        name: 'Vertical Plant Stand',
+                        price: 199,
+                        description: 'Multi-tier plant stand to maximize green space.',
+                        rating: 5
+                    },
+                    {
+                        name: 'Weather Storage Box',
+                        price: 299,
+                        description: 'Waterproof storage bench that doubles as seating.',
+                        rating: 4
+                    }
+                ]
+            },
+            'bathroom': {
+                name: 'Bathroom',
+                icon: '🛁',
+                recommendations: [
+                    {
+                        title: 'Spa Sanctuary',
+                        description: 'Natural stone, rainfall shower, and ambient lighting for luxury.'
+                    },
+                    {
+                        title: 'Modern Minimalist',
+                        description: 'Clean lines, floating vanity, and monochromatic color scheme.'
+                    },
+                    {
+                        title: 'Vintage Charm',
+                        description: 'Clawfoot tub, vintage fixtures, and classic subway tiles for character.'
+                    },
+                    {
+                        title: 'Smart Efficiency',
+                        description: 'Space-saving solutions, smart mirrors, and optimal storage for small spaces.'
+                    }
+                ],
+                furniture: [
+                    {
+                        name: 'Smart Vanity Mirror',
+                        price: 899,
+                        description: 'LED-lit mirror with Bluetooth, weather display, and storage.',
+                        rating: 5
+                    },
+                    {
+                        name: 'Floating Vanity Set',
+                        price: 1199,
+                        description: 'Wall-mounted vanity with vessel sink and hidden storage.',
+                        rating: 4
+                    },
+                    {
+                        name: 'Luxury Shower System',
+                        price: 1599,
+                        description: 'Rainfall shower head with body jets and digital controls.',
+                        rating: 5
+                    }
+                ]
+            }
+        };
+        
+        // Shopping cart functionality
+        let cart = [];
+        let cartTotal = 0;
+        
+        function selectSpace(spaceType, element) {
+            // Remove selected class from all cards
+            document.querySelectorAll('.space-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Add selected class to clicked card
+            if (element) {
+                element.classList.add('selected');
+            }
+            selectedSpace = spaceType;
+            
+            // Show AI recommendations
+            showRecommendations(spaceType);
+            
+            // Update upload section
+            updateUploadSection(spaceType);
+            
+            // Update furniture suggestions
+            updateFurnitureSuggestions(spaceType);
+            
+            // Update current project for save/share
+            updateCurrentProject();
+            
+            // Show proceed button
+            document.getElementById('proceed-button').style.display = 'inline-block';
+        }
+        
+        function updateFurnitureSuggestions(spaceType) {
+            const spaceInfo = spaceRecommendations[spaceType];
+            const furnitureContainer = document.getElementById('furniture-cards-container');
+            const furnitureTitle = document.querySelector('.furniture-title');
+            
+            // Update title
+            furnitureTitle.textContent = `${spaceInfo.icon} ${spaceInfo.name} Furniture Suggestions`;
+            
+            // Generate furniture cards
+            let html = '';
+            const colors = ['blue', 'green', 'orange'];
+            
+            spaceInfo.furniture.forEach((item, index) => {
+                const colorClass = colors[index % colors.length];
+                const stars = '⭐'.repeat(item.rating);
+                
+                html += `
+                    <div class="furniture-card ${colorClass}">
+                        <h4>${item.name}</h4>
+                        <div class="furniture-price">$${item.price}</div>
+                        <div class="stars">${stars}</div>
+                        <div class="furniture-description">${item.description}</div>
+                        <button class="buy-button" onclick="addToCart('${item.name}', ${item.price}, '${spaceType}')">
+                            🛒 Add to Cart
+                        </button>
+                    </div>
+                `;
+            });
+            
+            furnitureContainer.innerHTML = html;
+        }
+        
+        function updateUploadSection(spaceType) {
+            const spaceInfo = spaceRecommendations[spaceType];
+            const uploadTitle = document.getElementById('upload-title');
+            const uploadSubtitle = document.getElementById('upload-subtitle');
+            
+            uploadTitle.textContent = `${spaceInfo.icon} Transform Your ${spaceInfo.name}`;
+            uploadSubtitle.textContent = `Upload your ${spaceInfo.name.toLowerCase()} photo and let AI enhance it with personalized design recommendations`;
+        }
+        
+        function showRecommendations(spaceType) {
+            const recommendations = spaceRecommendations[spaceType];
+            const aiSection = document.getElementById('ai-recommendations');
+            const content = document.getElementById('recommendation-content');
+            
+            let html = `
+                <div class="recommendation-grid">
+            `;
+            
+            recommendations.recommendations.forEach(rec => {
+                html += `
+                    <div class="recommendation-item">
+                        <h5>${rec.title}</h5>
+                        <p>${rec.description}</p>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            content.innerHTML = html;
+            
+            aiSection.classList.add('show');
+        }
+        
+        // Shopping Cart Functions
+        function addToCart(itemName, price, spaceType) {
+            const spaceInfo = spaceRecommendations[spaceType];
+            const item = {
+                id: Date.now(),
+                name: itemName,
+                price: price,
+                space: spaceInfo.name,
+                icon: spaceInfo.icon
+            };
+            
+            cart.push(item);
+            cartTotal += price;
+            updateCartDisplay();
+            
+            // Update current project for save/share
+            updateCurrentProject();
+            
+            // Show success message
+            showCartMessage(`${spaceInfo.icon} ${itemName} added to cart!`);
+        }
+        
+        function removeFromCart(itemId) {
+            const itemIndex = cart.findIndex(item => item.id === itemId);
+            if (itemIndex > -1) {
+                cartTotal -= cart[itemIndex].price;
+                cart.splice(itemIndex, 1);
+                updateCartDisplay();
+            }
+        }
+        
+        function updateCartDisplay() {
+            const cartCount = document.getElementById('cart-count');
+            const cartItems = document.getElementById('cart-items');
+            const cartTotalElement = document.getElementById('cart-total');
+            
+            cartCount.textContent = cart.length;
+            cartTotalElement.textContent = cartTotal.toFixed(2);
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">Your cart is empty</p>';
+                return;
+            }
+            
+            let html = '';
+            cart.forEach(item => {
+                html += `
+                    <div class="cart-item">
+                        <div>
+                            <strong>${item.icon} ${item.name}</strong><br>
+                            <small>for ${item.space}</small>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-weight: bold;">$${item.price}</div>
+                            <button onclick="removeFromCart(${item.id})" style="background: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 15px; cursor: pointer; font-size: 0.8rem; margin-top: 5px;">
+                                Remove
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            cartItems.innerHTML = html;
+        }
+        
+        function toggleCart() {
+            const cartModal = document.getElementById('cart-modal');
+            cartModal.style.display = cartModal.style.display === 'block' ? 'none' : 'block';
+        }
+        
+        function showCartMessage(message) {
+            // Create temporary notification
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 80px;
+                right: 20px;
+                background: #27ae60;
+                color: white;
+                padding: 15px 20px;
+                border-radius: 25px;
+                z-index: 3000;
+                font-weight: bold;
+                box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+                animation: slideInRight 0.3s ease;
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+        
+        async function transformImage() {
+            const fileInput = document.getElementById('imageInput');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select an image first!');
+                return;
+            }
+            
+            if (!selectedSpace) {
+                alert('Please select a space type first!');
+                document.getElementById('space-selection').scrollIntoView({behavior: 'smooth'});
+                return;
+            }
+
+            // Show loading message
+            document.getElementById('result').innerHTML = '<div style="text-align: center; padding: 30px;"><h3>🔄 Processing your image...</h3><p>AI is analyzing your photo and generating recommendations...</p></div>';
+
+            const formData = new FormData();
+            formData.append('image', file);
+            formData.append('spaceType', selectedSpace);
+
+            try {
+                const response = await fetch('/api/transform', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Server is temporarily unavailable');
+                }
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const spaceInfo = spaceRecommendations[selectedSpace];
+                    
+                    // Create default recommendations if server doesn't provide them
+                    const recommendations = result.recommendations || [
+                        `Add more lighting to brighten your ${spaceInfo.name.toLowerCase()}`,
+                        `Consider updating the color scheme`,
+                        `Add decorative elements that match the space`,
+                        `Improve the layout for better functionality`
+                    ];
+                    
+                    // Success display
+                    document.getElementById('result').innerHTML = 
+                        `<div style="text-align: center; padding: 30px; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+                            <h3 style="color: #28a745; margin-bottom: 20px;">✅ Analysis Complete!</h3>
+                            <p style="color: #666; font-size: 1.1rem; margin-bottom: 30px;">Your ${spaceInfo.icon} ${spaceInfo.name} has been analyzed by AI</p>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin: 30px 0;">
+                                <div style="background: white; padding: 20px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                                    <h4 style="color: #4facfe; margin-bottom: 15px;">📸 Your Original Photo</h4>
+                                    <img src="${URL.createObjectURL(file)}" style="width: 100%; max-width: 100%; border-radius: 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.2);">
+                                </div>
+                                <div style="background: white; padding: 20px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                                    <h4 style="color: #27ae60; margin-bottom: 15px;">✨ AI Enhanced Version</h4>
+                                    <img src="${result.enhancedImage}" style="width: 100%; max-width: 100%; border-radius: 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.2);">
+                                </div>
+                            </div>
+                            
+                            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; border-radius: 15px; margin-top: 25px; text-align: left;">
+                                <h4 style="color: white; text-align: center; margin-bottom: 20px;">🎨 AI Design Recommendations</h4>
+                                <div style="display: grid; gap: 12px;">
+                                    ${recommendations.map((rec, index) => `
+                                        <div style="background: rgba(255,255,255,0.15); padding: 15px; border-radius: 10px; display: flex; align-items: center; gap: 12px;">
+                                            <span style="background: rgba(255,255,255,0.2); width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.9rem; flex-shrink: 0;">${index + 1}</span>
+                                            <span style="flex: 1; line-height: 1.4;">${rec}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            
+                            <div style="margin-top: 25px; padding: 20px; background: rgba(40, 167, 69, 0.1); border-radius: 10px; border-left: 4px solid #28a745;">
+                                <p style="color: #155724; margin: 0; font-weight: 500;">🚀 Ready to implement these changes? Check out our furniture suggestions above and add items to your cart!</p>
+                            </div>
+                        </div>`;
+                } else {
+                    // If transformation fails, provide useful alternatives
+                    showAlternativeFeatures(file);
+                }
+            } catch (error) {
+                // If connection fails, provide useful alternatives
+                showAlternativeFeatures(file);
+            }
+        }
+
+        function showAlternativeFeatures(file) {
+            const spaceInfo = spaceRecommendations[selectedSpace];
+            
+            document.getElementById('result').innerHTML = 
+                `<div style="padding: 30px; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+                    <div style="text-align: center; margin-bottom: 30px;">
+                        <h3 style="color: #6c757d; margin-bottom: 15px;">🎨 No worries! Let's help you design your ${spaceInfo.icon} ${spaceInfo.name}</h3>
+                        <p style="color: #6c757d;">Even without AI processing, we can still help you transform your space!</p>
+                    </div>
+                    
+                    <!-- Show uploaded photo -->
+                    <div style="background: white; padding: 25px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin-bottom: 25px;">
+                        <h4 style="color: #495057; margin-bottom: 15px; text-align: center;">📸 Your ${spaceInfo.name} Photo</h4>
+                        <div style="text-align: center;">
+                            <img src="${URL.createObjectURL(file)}" style="max-width: 100%; max-height: 400px; border-radius: 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.2);">
+                        </div>
+                        <div style="margin-top: 20px; text-align: center; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                            <button onclick="analyzeImageManually('${selectedSpace}')" style="background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 20px; cursor: pointer; font-weight: bold;">
+                                📊 Analyze This Photo
+                            </button>
+                            <button onclick="getDesignTips('${selectedSpace}')" style="background: #28a745; color: white; padding: 10px 20px; border: none; border-radius: 20px; cursor: pointer; font-weight: bold;">
+                                💡 Get Design Tips
+                            </button>
+                            <button onclick="showColorSuggestions()" style="background: #6f42c1; color: white; padding: 10px 20px; border: none; border-radius: 20px; cursor: pointer; font-weight: bold;">
+                                🎨 Color Ideas
+                            </button>
+                            <button onclick="showBudgetPlanner('${selectedSpace}')" style="background: #fd7e14; color: white; padding: 10px 20px; border: none; border-radius: 20px; cursor: pointer; font-weight: bold;">
+                                💰 Budget Planner
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick recommendations -->
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; border-radius: 15px; margin-bottom: 20px;">
+                        <h4 style="color: white; text-align: center; margin-bottom: 20px;">✨ Instant ${spaceInfo.name} Recommendations</h4>
+                        <div style="display: grid; gap: 12px;">
+                            ${getInstantRecommendations(selectedSpace).map((rec, index) => `
+                                <div style="background: rgba(255,255,255,0.15); padding: 15px; border-radius: 10px; display: flex; align-items: center; gap: 12px;">
+                                    <span style="background: rgba(255,255,255,0.2); width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.9rem; flex-shrink: 0;">${index + 1}</span>
+                                    <span style="flex: 1; line-height: 1.4;">${rec}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <!-- Furniture suggestions -->
+                    <div style="background: rgba(40, 167, 69, 0.1); padding: 20px; border-radius: 10px; border-left: 4px solid #28a745; text-align: center;">
+                        <p style="color: #155724; margin: 0 0 15px 0; font-weight: 500;">🛍️ Ready to shop? Check out our ${spaceInfo.name.toLowerCase()} furniture suggestions above!</p>
+                        <button onclick="transformImage()" style="background: #17a2b8; color: white; padding: 12px 25px; border: none; border-radius: 25px; cursor: pointer; font-weight: bold; margin-right: 10px;">
+                            🔄 Try AI Transform Again
+                        </button>
+                        <button onclick="document.getElementById('space-selection').scrollIntoView({behavior: 'smooth'})" style="background: #6c757d; color: white; padding: 12px 25px; border: none; border-radius: 25px; cursor: pointer; font-weight: bold;">
+                            🏠 Choose Different Space
+                        </button>
+                    </div>
+                </div>`;
+        }
+
+        function getInstantRecommendations(spaceType) {
+            const recommendations = {
+                'kitchen': [
+                    '🔆 Add under-cabinet LED lighting for better task visibility',
+                    '🧱 Install a subway tile backsplash for easy maintenance',
+                    '📦 Use pull-out drawers in lower cabinets for better storage',
+                    '🌿 Add a small herb garden on the windowsill',
+                    '⚡ Consider adding a kitchen island for extra workspace'
+                ],
+                'living-room': [
+                    '🛋️ Arrange furniture to create conversation areas',
+                    '💡 Use multiple light sources (floor lamps, table lamps)',
+                    '🖼️ Create a gallery wall with family photos or art',
+                    '🌱 Add plants to bring life and color to the space',
+                    '📚 Use floating shelves for both storage and display'
+                ],
+                'bedroom': [
+                    '🛏️ Position bed away from direct sunlight for better sleep',
+                    '🕯️ Use warm, soft lighting for a relaxing atmosphere',
+                    '🧸 Add textiles like throw pillows and blankets for comfort',
+                    '📱 Create a charging station to keep bedside tables clutter-free',
+                    '👔 Maximize closet space with organizers and hangers'
+                ],
+                'bathroom': [
+                    '💡 Install bright LED mirrors for better grooming light',
+                    '🧴 Use wall-mounted storage to save counter space',
+                    '🚿 Add a rainfall showerhead for a spa-like experience',
+                    '🌿 Include moisture-loving plants like ferns or snake plants',
+                    '🔥 Consider heated flooring for winter comfort'
+                ],
+                'terrace': [
+                    '🪴 Create different zones with outdoor rugs and furniture',
+                    '💡 Add string lights or lanterns for evening ambiance',
+                    '🌺 Use weather-resistant planters for flowers and herbs',
+                    '☂️ Install a pergola or umbrella for shade',
+                    '🍽️ Set up an outdoor dining area with folding furniture'
+                ],
+                'balcony': [
+                    '📏 Use vertical space with wall-mounted planters',
+                    '🪑 Choose folding or stackable furniture to save space',
+                    '🌿 Create privacy with tall plants or outdoor curtains',
+                    '☀️ Add an outdoor rug to define the space',
+                    '🏺 Use decorative containers for small plants and storage'
+                ]
+            };
+            return recommendations[spaceType] || recommendations['living-room'];
+        }
+
+        function analyzeImageManually(spaceType) {
+            const spaceInfo = spaceRecommendations[spaceType];
+            
+            document.getElementById('result').innerHTML += 
+                `<div style="background: #e3f2fd; padding: 20px; border-radius: 10px; margin-top: 20px; border-left: 4px solid #2196f3;">
+                    <h4 style="color: #1565c0; margin-bottom: 15px;">📊 Manual Photo Analysis</h4>
+                    <div style="color: #1565c0;">
+                        <p><strong>Space Type:</strong> ${spaceInfo.icon} ${spaceInfo.name}</p>
+                        <p><strong>What to look for in your photo:</strong></p>
+                        <ul style="margin: 10px 0; padding-left: 20px;">
+                            <li>Current lighting conditions (natural vs artificial)</li>
+                            <li>Available wall space for improvements</li>
+                            <li>Floor space and traffic flow</li>
+                            <li>Existing furniture placement</li>
+                            <li>Color scheme and potential accent opportunities</li>
+                        </ul>
+                        <p><strong>Next steps:</strong> Use our design tips and color suggestions below!</p>
+                    </div>
+                </div>`;
+        }
+
+        function getDesignTips(spaceType) {
+            const tips = {
+                'kitchen': [
+                    'Follow the work triangle: sink, stove, and refrigerator should form a triangle',
+                    'Keep frequently used items within arm\'s reach of prep areas',
+                    'Use light colors to make the space feel larger',
+                    'Install task lighting under cabinets for food preparation'
+                ],
+                'living-room': [
+                    'Create focal points with art, mirrors, or accent walls',
+                    'Use the 60-30-10 color rule (60% dominant, 30% secondary, 10% accent)',
+                    'Ensure pathways are at least 3 feet wide for easy movement',
+                    'Mix different textures and materials for visual interest'
+                ],
+                'bedroom': [
+                    'Keep the space clutter-free for better relaxation',
+                    'Use blackout curtains or blinds for quality sleep',
+                    'Position mirrors to reflect natural light, but not face the bed',
+                    'Choose calming, neutral colors for walls and bedding'
+                ],
+                'bathroom': [
+                    'Ensure proper ventilation to prevent moisture problems',
+                    'Use light colors and mirrors to make small spaces feel larger',
+                    'Install adequate lighting around the mirror for grooming',
+                    'Keep surfaces clear and organized for a spa-like feel'
+                ],
+                'terrace': [
+                    'Define different areas with outdoor rugs and furniture groupings',
+                    'Use weather-resistant materials for all furniture and decor',
+                    'Create shade with umbrellas, pergolas, or sail cloths',
+                    'Add privacy with tall plants, screens, or curtains'
+                ],
+                'balcony': [
+                    'Maximize vertical space with wall-mounted planters and shelves',
+                    'Use folding furniture that can be stored when not in use',
+                    'Choose plants that can handle wind and your climate',
+                    'Add lighting for evening use and ambiance'
+                ]
+            };
+            
+            const spaceTips = tips[spaceType] || tips['living-room'];
+            
+            document.getElementById('result').innerHTML += 
+                `<div style="background: #e8f5e8; padding: 20px; border-radius: 10px; margin-top: 20px; border-left: 4px solid #4caf50;">
+                    <h4 style="color: #2e7d32; margin-bottom: 15px;">💡 Professional Design Tips</h4>
+                    <div style="color: #2e7d32;">
+                        ${spaceTips.map((tip, index) => `
+                            <div style="margin: 10px 0; padding: 10px; background: rgba(76, 175, 80, 0.1); border-radius: 5px;">
+                                <strong>Tip ${index + 1}:</strong> ${tip}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>`;
+        }
+
+        function showColorSuggestions() {
+            const colorSchemes = [
+                { name: 'Modern Neutral', colors: ['#f8f9fa', '#e9ecef', '#6c757d', '#495057'], desc: 'Clean and timeless' },
+                { name: 'Warm Earth', colors: ['#fdf6e3', '#eee8d5', '#93a1a1', '#657b83'], desc: 'Cozy and inviting' },
+                { name: 'Cool Blue', colors: ['#e3f2fd', '#bbdefb', '#2196f3', '#1565c0'], desc: 'Calm and peaceful' },
+                { name: 'Forest Green', colors: ['#e8f5e8', '#c8e6c9', '#4caf50', '#2e7d32'], desc: 'Natural and fresh' },
+                { name: 'Sunset Orange', colors: ['#fff3e0', '#ffe0b2', '#ff9800', '#f57c00'], desc: 'Energetic and warm' }
+            ];
+            
+            document.getElementById('result').innerHTML += 
+                `<div style="background: #f3e5f5; padding: 20px; border-radius: 10px; margin-top: 20px; border-left: 4px solid #9c27b0;">
+                    <h4 style="color: #7b1fa2; margin-bottom: 15px;">🎨 Color Scheme Suggestions</h4>
+                    <div style="display: grid; gap: 15px;">
+                        ${colorSchemes.map(scheme => `
+                            <div style="background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                                <h5 style="color: #7b1fa2; margin-bottom: 10px;">${scheme.name}</h5>
+                                <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                                    ${scheme.colors.map(color => `
+                                        <div style="width: 40px; height: 40px; background: ${color}; border-radius: 50%; border: 2px solid #ddd; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"></div>
+                                    `).join('')}
+                                </div>
+                                <p style="color: #666; margin: 0; font-style: italic;">${scheme.desc}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>`;
+        }
+
+        function showBudgetPlanner(spaceType) {
+            const budgetRanges = {
+                'kitchen': { low: '$2,000-5,000', mid: '$5,000-15,000', high: '$15,000+' },
+                'living-room': { low: '$1,000-3,000', mid: '$3,000-8,000', high: '$8,000+' },
+                'bedroom': { low: '$800-2,000', mid: '$2,000-5,000', high: '$5,000+' },
+                'bathroom': { low: '$1,500-4,000', mid: '$4,000-10,000', high: '$10,000+' },
+                'terrace': { low: '$500-1,500', mid: '$1,500-4,000', high: '$4,000+' },
+                'balcony': { low: '$300-800', mid: '$800-2,000', high: '$2,000+' }
+            };
+            
+            const budget = budgetRanges[spaceType] || budgetRanges['living-room'];
+            
+            document.getElementById('result').innerHTML += 
+                `<div style="background: #fff3e0; padding: 20px; border-radius: 10px; margin-top: 20px; border-left: 4px solid #ff9800;">
+                    <h4 style="color: #f57c00; margin-bottom: 15px;">💰 Budget Planning Guide</h4>
+                    <div style="color: #f57c00; display: grid; gap: 15px;">
+                        <div style="background: rgba(255, 152, 0, 0.1); padding: 15px; border-radius: 8px;">
+                            <h5 style="margin-bottom: 10px;">💡 Budget-Friendly (${budget.low})</h5>
+                            <p>Paint, accessories, DIY projects, small furniture pieces</p>
+                        </div>
+                        <div style="background: rgba(255, 152, 0, 0.1); padding: 15px; border-radius: 8px;">
+                            <h5 style="margin-bottom: 10px;">⭐ Mid-Range (${budget.mid})</h5>
+                            <p>New furniture, lighting fixtures, window treatments, minor renovations</p>
+                        </div>
+                        <div style="background: rgba(255, 152, 0, 0.1); padding: 15px; border-radius: 8px;">
+                            <h5 style="margin-bottom: 10px;">🌟 High-End (${budget.high})</h5>
+                            <p>Complete renovation, custom furniture, professional design, major appliances</p>
+                        </div>
+                        <div style="background: white; padding: 15px; border-radius: 8px; margin-top: 10px;">
+                            <h5 style="color: #f57c00; margin-bottom: 10px;">💡 Money-Saving Tips:</h5>
+                            <ul style="margin: 0; padding-left: 20px;">
+                                <li>Start with paint - biggest impact for lowest cost</li>
+                                <li>Shop secondhand for unique pieces</li>
+                                <li>DIY simple projects like shelving or decor</li>
+                                <li>Buy furniture during sales seasons</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>`;
+        }
+        
+        // Smooth scroll for navigation links
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+        
+        // File input handler
+        document.getElementById('imageInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            const button = document.querySelector('.file-input-button');
+            const fileInfo = document.getElementById('selected-file-info');
+            const fileName = document.getElementById('file-name');
+            
+            if (file) {
+                // Update button appearance
+                button.classList.add('file-selected');
+                button.innerHTML = `
+                    <span class="file-icon">✅</span>
+                    <span class="file-text">Photo Selected</span>
+                `;
+                
+                // Show file info
+                fileName.textContent = `📷 ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+                fileInfo.classList.add('show');
+            } else {
+                // Reset button appearance
+                button.classList.remove('file-selected');
+                button.innerHTML = `
+                    <span class="file-icon">📁</span>
+                    <span class="file-text">Choose Your Photo</span>
+                `;
+                
+                // Hide file info
+                fileInfo.classList.remove('show');
+            }
+        });
+
+        // Save & Share Functionality
+        let currentProject = {
+            selectedSpace: null,
+            uploadedImage: null,
+            cartItems: [],
+            transformResult: null,
+            timestamp: null
+        };
+
+        function updateCurrentProject() {
+            currentProject.selectedSpace = selectedSpace;
+            currentProject.cartItems = [...cart];
+            currentProject.timestamp = new Date().toISOString();
+            
+            // Show save/share buttons when project has content
+            if (selectedSpace || cart.length > 0) {
+                document.getElementById('saveBtn').style.display = 'inline-flex';
+                document.getElementById('shareBtn').style.display = 'inline-flex';
+            }
+        }
+
+        function saveCurrentProject() {
+            if (!currentProject.selectedSpace && cart.length === 0) {
+                alert('No project to save! Please select a space or add items to cart first.');
+                return;
+            }
+
+            const projectName = prompt('Enter a name for your project:', `${currentProject.selectedSpace || 'My'} Design ${new Date().toLocaleDateString()}`);
+            
+            if (projectName) {
+                updateCurrentProject();
+                currentProject.name = projectName;
+                
+                // Save to localStorage
+                let savedProjects = JSON.parse(localStorage.getItem('aiHomeDesignProjects') || '[]');
+                savedProjects.push({...currentProject, id: Date.now()});
+                localStorage.setItem('aiHomeDesignProjects', JSON.stringify(savedProjects));
+                
+                // Show success message
+                showNotification('💾 Project saved successfully!', 'success');
+            }
+        }
+
+        function shareProject() {
+            updateCurrentProject();
+            
+            if (!currentProject.selectedSpace && cart.length === 0) {
+                alert('No project to share! Please select a space or add items to cart first.');
+                return;
+            }
+
+            // Create shareable URL with project data
+            const projectData = btoa(JSON.stringify(currentProject));
+            const shareUrl = `${window.location.origin}${window.location.pathname}?project=${projectData}`;
+            
+            // Copy to clipboard
+            navigator.clipboard.writeText(shareUrl).then(() => {
+                showNotification('🔗 Project link copied to clipboard!', 'success');
+            }).catch(() => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = shareUrl;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showNotification('🔗 Project link copied to clipboard!', 'success');
+            });
+        }
+
+        function showMyProjects() {
+            const savedProjects = JSON.parse(localStorage.getItem('aiHomeDesignProjects') || '[]');
+            
+            if (savedProjects.length === 0) {
+                showNotification('📂 No saved projects yet. Create and save a project first!', 'info');
+                return;
+            }
+
+            // Create projects modal
+            const modal = document.createElement('div');
+            modal.className = 'projects-modal';
+            modal.innerHTML = `
+                <div class="projects-content">
+                    <div class="projects-header">
+                        <h2>📂 My Saved Projects</h2>
+                        <span class="close-projects" onclick="this.parentElement.parentElement.parentElement.remove()">&times;</span>
+                    </div>
+                    <div class="projects-list">
+                        ${savedProjects.map(project => `
+                            <div class="project-item">
+                                <div class="project-info">
+                                    <h3>${project.name}</h3>
+                                    <p>Space: ${project.selectedSpace ? spaceRecommendations[project.selectedSpace]?.name : 'None'}</p>
+                                    <p>Items: ${project.cartItems.length} furniture pieces</p>
+                                    <p>Saved: ${new Date(project.timestamp).toLocaleDateString()}</p>
+                                </div>
+                                <div class="project-actions">
+                                    <button onclick="loadProject(${project.id})" class="load-btn">📂 Load</button>
+                                    <button onclick="deleteProject(${project.id})" class="delete-btn">🗑️ Delete</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+        }
+
+        function loadProject(projectId) {
+            const savedProjects = JSON.parse(localStorage.getItem('aiHomeDesignProjects') || '[]');
+            const project = savedProjects.find(p => p.id === projectId);
+            
+            if (project) {
+                // Load space selection
+                if (project.selectedSpace) {
+                    selectSpace(project.selectedSpace);
+                }
+                
+                // Load cart items
+                cart = [...project.cartItems];
+                updateCartDisplay();
+                
+                showNotification('📂 Project loaded successfully!', 'success');
+                
+                // Close modal
+                document.querySelector('.projects-modal')?.remove();
+                
+                // Scroll to relevant section
+                if (project.selectedSpace) {
+                    document.getElementById('furniture-selection').scrollIntoView({behavior: 'smooth'});
+                }
+            }
+        }
+
+        function deleteProject(projectId) {
+            if (confirm('Are you sure you want to delete this project?')) {
+                let savedProjects = JSON.parse(localStorage.getItem('aiHomeDesignProjects') || '[]');
+                savedProjects = savedProjects.filter(p => p.id !== projectId);
+                localStorage.setItem('aiHomeDesignProjects', JSON.stringify(savedProjects));
+                
+                showNotification('🗑️ Project deleted', 'success');
+                
+                // Refresh projects modal
+                document.querySelector('.projects-modal')?.remove();
+                showMyProjects();
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.textContent = message;
+            
+            // Style the notification
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background: ${type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : '#007bff'};
+                color: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                z-index: 10000;
+                animation: slideInRight 0.3s ease;
+                max-width: 300px;
+                word-wrap: break-word;
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Load shared project on page load
+        function loadSharedProject() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const projectData = urlParams.get('project');
+            
+            if (projectData) {
+                try {
+                    const project = JSON.parse(atob(projectData));
+                    
+                    // Load the shared project
+                    if (project.selectedSpace) {
+                        selectSpace(project.selectedSpace);
+                    }
+                    
+                    if (project.cartItems && project.cartItems.length > 0) {
+                        cartItems = [...project.cartItems];
+                        updateCartDisplay();
+                    }
+                    
+                    showNotification('🔗 Shared project loaded successfully!', 'success');
+                    
+                    // Remove project parameter from URL
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                    
+                } catch (error) {
+                    console.error('Error loading shared project:', error);
+                }
+            }
+        }
+
+        // Update project when selections change
+        // (Removed duplicate selectSpace function - using the one above)
+
+        // Load shared project on page load
+        window.addEventListener('load', loadSharedProject);
+    </script>
+    
+    <!-- Shopping Cart -->
+    <div class="cart-container">
+        <button class="cart-button" onclick="toggleCart()">
+            🛒 Cart
+            <span class="cart-count" id="cart-count">0</span>
+        </button>
+    </div>
+    
+    <!-- Cart Modal -->
+    <div id="cart-modal" class="cart-modal">
+        <div class="cart-content">
+            <span class="cart-close" onclick="toggleCart()">&times;</span>
+            <h2>🛒 Your Cart</h2>
+            <div id="cart-items"></div>
+            <div class="cart-total">
+                <div>Total: $<span id="cart-total">0.00</span></div>
+                <button style="margin-top: 15px; background: #27ae60; color: white; padding: 12px 25px; border: none; border-radius: 25px; cursor: pointer; font-weight: bold;">
+                    Checkout 💳
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <h3>🏠 AI Home Designer</h3>
+            <p>Transform your space with intelligent design recommendations</p>
+            <div class="footer-info">
+                Made by <strong>Avani Pandey</strong> | AI Home Designer Project 2025<br>
+                Powered by AI Technology for Smart Interior Design
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
